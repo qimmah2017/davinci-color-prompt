@@ -12,7 +12,7 @@ const C = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const ease = Easing.bezier(0.22, 1, 0.36, 1);
 
 // ===== المشاهد (بالإطارات، ٣٠ إطار بالثانية) =====
-const SCENES = [90, 210, 240, 240, 180, 240, 210, 210, 150, 120];
+const SCENES = [150, 150, 150, 300, 210, 150, 180, 150, 330, 180, 180, 150];
 export const TOTAL = SCENES.reduce((a, b) => a + b, 0);
 const STARTS = SCENES.map((_, i) => SCENES.slice(0, i).reduce((a, b) => a + b, 0));
 
@@ -246,15 +246,26 @@ const Tent: React.FC<{x: number; y: number; s?: number; glow?: boolean}> = ({x, 
   );
 };
 
-const OldMan: React.FC<{x: number; y: number; s?: number; smile?: boolean}> = ({x, y, s = 1}) => (
-  <g transform={`translate(${x},${y}) scale(${s})`} fill={SIL}>
+const OldMan: React.FC<{x: number; y: number; s?: number; cane?: boolean; flip?: boolean; raise?: boolean}> = ({
+  x,
+  y,
+  s = 1,
+  cane = true,
+  flip = false,
+  raise = false,
+}) => (
+  <g transform={`translate(${x},${y}) scale(${flip ? -s : s},${s})`} fill={SIL}>
     <path d="M-70,0 C-75,-60 -60,-120 -40,-150 C-20,-170 20,-170 40,-150 C55,-130 60,-100 62,-70 C90,-60 120,-40 125,-10 C127,0 120,5 110,5 Z" />
     <circle cx={2} cy={-186} r={26} />
     <path d="M-30,-200 C-20,-224 22,-224 32,-200 L46,-138 C20,-150 -20,-150 -48,-133 Z" />
     <rect x={-29} y={-214} width={60} height={9} rx={4} fill="#3b2617" />
     <path d="M18,-176 C30,-160 22,-146 8,-150 Z" />
-    <rect x={92} y={-132} width={7} height={138} rx={3} transform="rotate(8 95 -132)" />
-    <path d="M20,-132 C50,-122 75,-118 95,-121 L95,-108 C72,-102 45,-102 18,-110 Z" />
+    {cane && <rect x={92} y={-132} width={7} height={138} rx={3} transform="rotate(8 95 -132)" />}
+    {raise ? (
+      <path d="M20,-132 L78,-205 L90,-197 L34,-120 Z" />
+    ) : (
+      <path d="M20,-132 C50,-122 75,-118 95,-121 L95,-108 C72,-102 45,-102 18,-110 Z" />
+    )}
   </g>
 );
 
@@ -376,42 +387,111 @@ const Camel: React.FC<{x: number; y: number; s?: number; walk?: number; rider?: 
 };
 
 // ===== المشاهد =====
+const StandingMan: React.FC<{x: number; y: number; s?: number; arm?: number; flip?: boolean}> = ({x, y, s = 1, arm = 0, flip}) => (
+  <g transform={`translate(${x},${y}) scale(${flip ? -s : s},${s})`} fill={SIL}>
+    <path d="M-38,0 L-30,-190 C-26,-225 26,-225 30,-190 L38,0 Z" />
+    <circle cx={2} cy={-245} r={24} />
+    <path d="M-28,-258 C-18,-280 22,-280 32,-258 L42,-190 C18,-200 -18,-200 -42,-186 Z" />
+    <rect x={-27} y={-270} width={58} height={8} rx={4} fill="#3b2617" />
+    <g transform={`rotate(${-arm} 18 -200)`}>
+      <path d="M14,-205 L95,-190 L94,-176 L12,-186 Z" />
+    </g>
+    <path d="M-16,-200 L-30,-110 L-20,-108 L-4,-196 Z" />
+  </g>
+);
+
+const Fire: React.FC<{x: number; y: number; s?: number}> = ({x, y, s = 1}) => {
+  const f = useCurrentFrame();
+  const k = (i: number) => 0.85 + 0.15 * Math.sin(f * 0.8 + i * 2) * Math.sin(f * 0.31 + i);
+  return (
+    <g transform={`translate(${x},${y}) scale(${s})`}>
+      <circle cx={0} cy={-40} r={300} fill="#ffb15e" opacity={0.16 * k(0)} />
+      <rect x={-60} y={-12} width={120} height={14} rx={7} fill="#2a160b" transform="rotate(12)" />
+      <rect x={-60} y={-12} width={120} height={14} rx={7} fill="#2a160b" transform="rotate(-12)" />
+      <g transform={`scale(1,${k(1)})`}>
+        <path d="M-40,0 C-50,-60 -10,-80 0,-140 C15,-90 50,-60 40,0 Z" fill="#e8742e" />
+      </g>
+      <g transform={`scale(1,${k(2)})`}>
+        <path d="M-25,0 C-30,-45 -5,-60 2,-100 C12,-65 32,-45 25,0 Z" fill="#f6b04d" />
+      </g>
+      <g transform={`scale(1,${k(3)})`}>
+        <path d="M-12,0 C-14,-25 0,-35 3,-58 C8,-35 16,-25 12,0 Z" fill="#fff0b8" />
+      </g>
+      {new Array(8).fill(0).map((_, i) => {
+        const t = (f * 2 + i * 23) % 120;
+        return <circle key={i} cx={Math.sin(i * 3 + t / 15) * 30} cy={-40 - t * 2} r={3} fill="#ffd27a" opacity={interpolate(t, [0, 20, 120], [0, 0.9, 0], C)} />;
+      })}
+    </g>
+  );
+};
+
+const Plate: React.FC<{x: number; y: number; s?: number}> = ({x, y, s = 1}) => (
+  <g transform={`translate(${x},${y}) scale(${s})`}>
+    <defs>
+      <radialGradient id={`brass${x}`} cx="0.4" cy="0.3">
+        <stop offset="0" stopColor="#f3c771" />
+        <stop offset="0.6" stopColor="#a8702d" />
+        <stop offset="1" stopColor="#4f300f" />
+      </radialGradient>
+    </defs>
+    <ellipse cx={0} cy={0} rx={200} ry={50} fill={`url(#brass${x})`} />
+    <ellipse cx={0} cy={-8} rx={165} ry={36} fill="#6b3c16" />
+    {[[-80, -18], [-10, -28], [60, -16], [10, -45]].map(([mx, my], i) => (
+      <ellipse key={i} cx={mx} cy={my} rx={55} ry={26} fill={i % 2 ? '#8b4a24' : '#a85d2e'} />
+    ))}
+  </g>
+);
+
+const NightSky: React.FC<{id: string}> = ({id}) => (
+  <Sky id={id} stops={['#0b0614', '#1d1020', '#3a1c14', '#5a2a16']} stars sun={{x: 820, y: 360, r: 60}} />
+);
+
+const Moon: React.FC = () => (
+  <g>
+    <circle cx={820} cy={360} r={64} fill="#f6ecd2" />
+    <circle cx={845} cy={345} r={58} fill="#1a0f18" opacity={0.0} />
+  </g>
+);
+
+// ١ الهوك
 const S1: React.FC = () => {
   const f = useCurrentFrame();
-  const lid = interpolate(f, [0, 40, 50, 60, 90], [0.45, 0.45, 0.9, 0.5, 0.55], C);
+  const eye = interpolate(f, [100, 115], [0, 1], C);
   return (
     <Scene
-      dur={90}
-      zoom={[1.0, 1.22]}
-      shake={1.2}
+      dur={SCENES[0]}
+      zoom={[1.0, 1.14]}
       art={
         <g>
-          <Sky id="s1" stops={['#140804', '#3d140b', '#8a2f19', '#c9612e']} />
-          <Dust n={30} />
-          <g transform="translate(140,520) scale(1.55)" fill={SIL}>
-            <path d="M420,80 C300,60 200,120 172,214 L95,240 C58,252 40,286 58,318 C64,300 80,292 104,294 L165,300 L172,330 C182,420 232,520 322,600 L640,600 L640,120 C590,95 500,84 420,80 Z" />
-            <circle cx={292} cy={196} r={30} fill="#f2a63f" />
-            <circle cx={286} cy={196} r={14} fill="#0b0503" />
-            <circle cx={280} cy={188} r={5} fill="#fff6dc" />
-            <rect x={255} y={160} width={80} height={70 * lid} fill={SIL} />
-            <path d="M262,208 C250,250 240,280 236,320" stroke="#120a05" strokeWidth={14} fill="none" opacity={0.6} />
-          </g>
+          <NightSky id="s1" />
+          <Dune y={1400} color="#24120a" amp={20} seed={2} />
+          <Tent x={280} y={1480} s={1.0} />
+          <PerchedFalcon x={280 + 391} y={1480 - 190} s={1.2} />
+          <circle cx={280 + 391 - 10} cy={1480 - 190 - 137} r={6} fill="#ffb347" opacity={eye} />
+          <Fire x={540} y={1640} s={1.1} />
+          <OldMan x={240} y={1680} s={1.0} />
+          <OldMan x={400} y={1700} s={0.9} cane={false} />
+          <OldMan x={700} y={1700} s={0.9} cane={false} flip />
+          <OldMan x={860} y={1680} s={1.0} cane={false} flip />
+          <Dune y={1690} color={SIL} amp={8} seed={3} />
         </g>
       }
     >
-      <TextLayer top={1340}>
-        <Words text="ذبح خروف…" start={8} per={8} size={92} />
-        <Words text="لطير؟!" start={34} font={RUQAA} weight={700} size={170} color={GOLD} style={{marginTop: -10}} />
+      <TextLayer top={420}>
+        <Words text="ذبح ذبيحة…" start={6} per={8} size={84} />
+        <Words text="وعزم جماعته كلهم…" start={34} per={7} size={70} />
+        <Words text="لكن مين كان ضيفه؟!" start={80} per={9} font={RUQAA} weight={700} size={126} color={GOLD} style={{marginTop: 20}} />
       </TextLayer>
     </Scene>
   );
 };
 
+// ٢ حمود السبوتي
 const S2: React.FC = () => {
   const f = useCurrentFrame();
   return (
     <Scene
-      dur={210}
+      dur={SCENES[1]}
       zoom={[1.2, 1.12]}
       pan={[140, -60]}
       art={
@@ -427,125 +507,166 @@ const S2: React.FC = () => {
       }
     >
       <TextLayer top={300}>
-        <Words text="بادية تبوك" start={14} per={10} font={RUQAA} weight={700} size={150} color={GOLD} />
-        <Ornament start={36} />
-        <Words text="شيخٌ كبيرٌ كفيف… اسمه" start={95} per={7} size={62} style={{marginTop: 30}} />
-        <Words text="حمود العطوي" start={130} per={10} font={RUQAA} weight={700} size={120} color={GOLD} />
+        <Words text="في البادية…" start={10} per={10} font={RUQAA} weight={700} size={150} color={GOLD} />
+        <Ornament start={30} />
+        <Words text="شيخٌ كبير… اسمه" start={55} per={7} size={64} style={{marginTop: 30}} />
+        <Words text="حمود السبوتي" start={82} per={10} font={RUQAA} weight={700} size={124} color={GOLD} />
       </TextLayer>
     </Scene>
   );
 };
 
+// ٣ لقيت طير
 const S3: React.FC = () => {
   const f = useCurrentFrame();
-  const fx = interpolate(f, [0, 240], [0, -40]);
   return (
     <Scene
-      dur={240}
-      zoom={[1.05, 1.18]}
-      panY={[60, -40]}
+      dur={SCENES[2]}
+      zoom={[1.05, 1.16]}
+      panY={[60, -30]}
+      shake={f > 25 && f < 110 ? 1.2 : 0}
       art={
         <g>
           <Sky id="s3" stops={['#4a1f10', '#a4502a', '#e59a55', '#f3c98a']} sun={{x: 260, y: 1050, r: 90}} />
           <Dune y={1320} color="#6b3a1e" amp={45} seed={2} />
-          <g transform={`translate(${fx},0)`}>
-            <Tent x={40} y={1560} s={1.6} glow />
-            <PerchedFalcon x={40 + 391 * 1.6 + 5} y={1560 - 190 * 1.6} s={1.5} rope bob={Math.sin(f / 20) * 5} />
+          <Tent x={40} y={1560} s={1.6} glow />
+          <PerchedFalcon x={40 + 391 * 1.6 + 5} y={1560 - 190 * 1.6} s={1.5} bob={Math.sin(f / 10) * 8} />
+          <g transform="translate(1800,0) scale(-1,1)">
+            <Child x={900} y={1640} s={1.7} />
           </g>
-          <g transform="translate(1800,0) scale(-1,1)"><Child x={900} y={1640} s={1.7} /></g>
           <Dune y={1630} color={SIL} amp={14} seed={4} />
           <Dust n={25} />
         </g>
       }
     >
       <TextLayer top={330}>
-        <Words text="«فيه صقر…" start={40} per={9} font={RUQAA} weight={700} size={124} color={GOLD} />
-        <Words text="وفيه حبل!»" start={62} per={9} font={RUQAA} weight={700} size={124} color={GOLD} />
-        <Words text="صاح الحفيد" start={20} per={6} size={56} style={{marginTop: 10, opacity: 0.9}} />
+        <Words text="ينادي واحد من أحفاده" start={6} per={6} size={58} />
+        <Words text="«لقيت طير!" start={28} per={9} font={RUQAA} weight={700} size={130} color={GOLD} />
+        <Words text="لقيت طير!»" start={62} per={9} font={RUQAA} weight={700} size={130} color={GOLD} />
       </TextLayer>
     </Scene>
   );
 };
 
+// ٤ مسح على بطنه… والحبل
 const S4: React.FC = () => {
   const f = useCurrentFrame();
-  const hy = interpolate(f, [0, 90], [520, 0], {...C, easing: ease});
-  const stroke = Math.sin(f / 12) * 14;
+  const hy = interpolate(f, [0, 70], [520, 0], {...C, easing: ease});
+  const stroke = Math.sin(f / 10) * 18;
+  const b = interpolate(f, [140, 165], [0, 1], C);
+  const a = 1 - b;
   return (
     <Scene
-      dur={240}
-      zoom={[1.0, 1.12]}
+      dur={SCENES[3]}
+      zoom={[1.0, 1.1]}
       art={
         <g>
           <Sky id="s4" stops={['#2a120a', '#6e2e17', '#b5622f', '#d99252']} />
-          <circle cx={540} cy={800} r={560} fill="#f2b56b" opacity={0.12} />
-          <g transform="translate(560,380) scale(2.4)" fill={SIL}>
-            <path d="M80,0 C40,0 15,25 12,60 L-30,78 C-38,84 -32,94 -20,92 L10,90 C2,160 0,260 30,420 L220,420 C210,260 200,140 170,60 C155,20 120,0 80,0 Z" />
-            <circle cx={50} cy={50} r={8} fill="#f2a63f" />
-            <circle cx={48} cy={50} r={4} fill="#0b0503" />
-            <rect x={38} y={38} width={26} height={10} fill={SIL} />
-            {new Array(7).fill(0).map((_, i) => (
-              <path key={i} d={`M${40 + i * 22},${150 + (i % 2) * 20} q14,24 0,46`} stroke="#3c2516" strokeWidth={3} fill="none" />
+          <g opacity={a}>
+            <circle cx={540} cy={800} r={560} fill="#f2b56b" opacity={0.12} />
+            <g transform="translate(560,380) scale(2.4)" fill={SIL}>
+              <path d="M80,0 C40,0 15,25 12,60 L-30,78 C-38,84 -32,94 -20,92 L10,90 C2,160 0,260 30,420 L220,420 C210,260 200,140 170,60 C155,20 120,0 80,0 Z" />
+              <circle cx={50} cy={50} r={8} fill="#f2a63f" />
+              <circle cx={48} cy={50} r={4} fill="#0b0503" />
+              <rect x={38} y={38} width={26} height={10} fill={SIL} />
+              {new Array(7).fill(0).map((_, i) => (
+                <path key={i} d={`M${40 + i * 22},${150 + (i % 2) * 20} q14,24 0,46`} stroke="#3c2516" strokeWidth={3} fill="none" />
+              ))}
+            </g>
+            <g transform={`translate(${250 + stroke},${1050 + hy}) rotate(-28) scale(2.3)`} fill="#2b1a0f">
+              <path d="M0,200 L0,90 C0,70 20,70 22,90 L22,40 C22,20 44,20 44,40 L44,30 C44,10 66,10 66,30 L66,40 C66,20 88,20 88,40 L88,100 L100,80 C110,65 128,75 120,95 L95,160 C85,185 70,200 60,200 Z" />
+              <rect x={-4} y={195} width={70} height={260} />
+            </g>
+          </g>
+          <g opacity={b}>
+            <circle cx={480} cy={1240} r={300} fill="#f2b56b" opacity={0.14 + 0.05 * Math.sin(f / 6)} />
+            <path d="M600,260 C800,260 900,500 880,780 C860,960 730,1060 620,1090 L540,1250 L575,1262 L640,1100 C560,1090 480,1030 460,950 C430,800 430,480 600,260 Z" fill={SIL} />
+            {new Array(6).fill(0).map((_, i) => (
+              <path key={i} d={`M${560 + (i % 3) * 90},${520 + Math.floor(i / 3) * 160} q-30,30 -10,60`} stroke="#3c2516" strokeWidth={5} fill="none" />
             ))}
+            <rect x={458} y={1150} width={42} height={180} rx={16} fill={SIL} transform="rotate(10 478 1150)" />
+            <path d="M-120,1920 L110,1380 C140,1320 230,1300 280,1330 L440,1450 L320,1920 Z" fill="#2b1a0f" />
+            <ellipse cx={360} cy={1380} rx={140} ry={85} fill="#2b1a0f" />
+            {[[470, 1320, 330, 1345], [480, 1325, 380, 1370], [490, 1325, 450, 1380]].map(([x1, y1, x2, y2], i) => (
+              <path key={i} d={`M${x1},${y1} Q${(x1 + x2) / 2},${y1 - 25} ${x2},${y2}`} stroke={SIL} strokeWidth={18} fill="none" strokeLinecap="round" />
+            ))}
+            <ellipse cx={482} cy={1225} rx={30} ry={10} fill="none" stroke="#e2bd77" strokeWidth={8} />
+            <g transform={`rotate(${Math.sin(f / 9) * 12} 474 1232)`}>
+              <path d="M474,1232 C462,1290 494,1330 472,1400" stroke="#e2bd77" strokeWidth={7} fill="none" strokeLinecap="round" />
+            </g>
+            <circle cx={480} cy={1260} r={90} fill="#ffd98a" opacity={0.12 + 0.08 * Math.sin(f / 5)} />
           </g>
-          <g transform={`translate(${250 + stroke},${1050 + hy}) rotate(-28) scale(2.3)`} fill="#2b1a0f">
-            <path d="M0,200 L0,90 C0,70 20,70 22,90 L22,40 C22,20 44,20 44,40 L44,30 C44,10 66,10 66,30 L66,40 C66,20 88,20 88,40 L88,100 L100,80 C110,65 128,75 120,95 L95,160 C85,185 70,200 60,200 Z" />
-            <rect x={-4} y={195} width={70} height={260} fill="#2b1a0f" />
-          </g>
-          {new Array(6).fill(0).map((_, i) => {
-            const t = (f + i * 40) % 240;
-            return (
-              <path
-                key={i}
-                d="M0,0 C10,-30 30,-50 40,-60 C34,-30 20,-10 0,0 Z"
-                fill="#d9a066"
-                opacity={interpolate(t, [0, 30, 200, 240], [0, 0.7, 0.7, 0], C)}
-                transform={`translate(${200 + random(`f${i}`) * 700},${700 + t * 3}) rotate(${t * 2 + i * 50}) scale(1.6)`}
-              />
-            );
-          })}
         </g>
       }
     >
-      <TextLayer top={260}>
-        <Words text="تحسّسه بيده… وعرف" start={15} per={8} size={60} />
-        <Words text="طيرٌ حر" start={70} per={10} font={RUQAA} weight={700} size={130} color={GOLD} />
-        <Words text="ضايع… وجوعان" start={130} per={22} font={RUQAA} weight={700} size={110} color={CREAM} />
+      <AbsoluteFill style={{opacity: interpolate(f, [130, 145], [1, 0], C)}}>
+        <TextLayer top={260}>
+          <Words text="جاه حمود وأخذ الطير…" start={10} per={7} size={58} />
+          <Words text="مسح على بطنه…" start={45} per={8} size={72} />
+          <Words text="لقاه جوعان" start={80} per={10} font={RUQAA} weight={700} size={130} color={GOLD} />
+        </TextLayer>
+      </AbsoluteFill>
+      <AbsoluteFill style={{opacity: interpolate(f, [155, 165], [0, 1], C)}}>
+        <TextLayer top={240}>
+          <Words text="ومسك رجله… لقى فيها" start={160} per={7} size={62} />
+          <Words text="حبل صغير" start={190} per={10} font={RUQAA} weight={700} size={130} color={GOLD} />
+          <Words text="فعرف إنه طيرٌ حر… ضايع من راعيه" start={230} per={6} size={54} style={{marginTop: 10}} />
+        </TextLayer>
+      </AbsoluteFill>
+    </Scene>
+  );
+};
+
+// ٥ جا الليل والعزيمة
+const S5: React.FC = () => {
+  const f = useCurrentFrame();
+  const arm = interpolate(f, [100, 120], [0, 35], {...C, easing: ease});
+  return (
+    <Scene
+      dur={SCENES[4]}
+      zoom={[1.12, 1.02]}
+      art={
+        <g>
+          <NightSky id="s5" />
+          <Dune y={1420} color="#24120a" amp={18} seed={6} />
+          <Tent x={-60} y={1560} s={1.0} />
+          <Fire x={560} y={1660} s={0.9} />
+          <StandingMan x={400} y={1690} s={1.25} arm={arm} />
+          <OldMan x={760} y={1700} s={0.95} cane={false} flip />
+          <OldMan x={930} y={1690} s={1.0} cane={false} flip />
+          <Dune y={1690} color={SIL} amp={8} seed={7} />
+        </g>
+      }
+    >
+      <TextLayer top={300}>
+        <Words text="وجا الليل…" start={8} per={8} font={RUQAA} weight={700} size={110} color={GOLD} />
+        <Words text="ذبح ذبيحة… وعزم جماعته كلهم" start={40} per={6} size={58} style={{marginTop: 10}} />
+        <Words text="«يا الله حيّه… اقلطوا»" start={110} per={9} font={RUQAA} weight={700} size={112} color={GOLD} style={{marginTop: 20}} />
       </TextLayer>
     </Scene>
   );
 };
 
-const S5: React.FC = () => {
+// ٦ عشاء الطير
+const S6: React.FC = () => {
   const f = useCurrentFrame();
-  const bob = f > 50 ? Math.max(0, Math.sin(f / 4)) * 28 : 0;
+  const bob = f > 30 ? Math.max(0, Math.sin(f / 4)) * 28 : 0;
   return (
     <Scene
-      dur={180}
+      dur={SCENES[5]}
       zoom={[1.15, 1.03]}
       art={
         <g>
-          <Sky id="s5" stops={['#1f0d06', '#4a1e0e', '#7a3418', '#a94c22']} stars />
+          <NightSky id="s6" />
           <ellipse cx={540} cy={1500} rx={600} ry={260} fill="#ffb15e" opacity={0.18 + 0.06 * Math.sin(f / 3)} />
           <Dune y={1400} color="#2a160b" amp={10} seed={6} />
-          <defs>
-            <radialGradient id="brass" cx="0.4" cy="0.3">
-              <stop offset="0" stopColor="#f3c771" />
-              <stop offset="0.6" stopColor="#a8702d" />
-              <stop offset="1" stopColor="#4f300f" />
-            </radialGradient>
-          </defs>
-          <ellipse cx={600} cy={1520} rx={330} ry={90} fill="url(#brass)" />
-          <ellipse cx={600} cy={1508} rx={280} ry={66} fill="#6b3c16" />
-          {[[480, 1490], [570, 1480], [660, 1495], [740, 1488], [610, 1460]].map(([mx, my], i) => (
-            <ellipse key={i} cx={mx} cy={my} rx={70} ry={34} fill={i % 2 ? '#8b4a24' : '#a85d2e'} />
-          ))}
+          <Plate x={620} y={1520} s={1.6} />
           {[0, 1, 2].map((i) => {
             const t = (f + i * 30) % 90;
             return (
               <path
                 key={i}
-                d={`M${520 + i * 80},1440 c-20,-40 20,-70 0,-110 c-20,-40 20,-70 0,-110`}
+                d={`M${540 + i * 80},1440 c-20,-40 20,-70 0,-110 c-20,-40 20,-70 0,-110`}
                 stroke="#f7e3c0"
                 strokeWidth={6}
                 fill="none"
@@ -560,138 +681,86 @@ const S5: React.FC = () => {
       }
     >
       <TextLayer top={340}>
-        <Words text="وبدون تفكير قال" start={10} per={7} size={60} />
-        <Words text="«اذبحوا له خروف»" start={35} per={10} font={RUQAA} weight={700} size={128} color={GOLD} />
-        <Words text="وأكل الصقر لين شبع" start={110} per={7} size={58} style={{marginTop: 10}} />
+        <Words text="وعطى الطير عشاه…" start={8} per={8} size={72} />
+        <Words text="من الذبيحة" start={45} per={10} font={RUQAA} weight={700} size={140} color={GOLD} />
       </TextLayer>
     </Scene>
   );
 };
 
-const S6: React.FC = () => {
+// ٧ من ضيفك؟
+const S7: React.FC = () => {
   const f = useCurrentFrame();
-  const cx = interpolate(f, [0, 130], [-420, 300], {...C, easing: Easing.out(Easing.cubic)});
-  const walk = f < 130 ? f / 5 : 130 / 5;
   return (
     <Scene
-      dur={240}
-      zoom={[1.0, 1.08]}
+      dur={SCENES[6]}
+      zoom={[1.0, 1.12]}
       art={
         <g>
-          <Sky id="s6" stops={['#4d2312', '#a8532a', '#e8a45d', '#f4d197']} sun={{x: 540, y: 1150, r: 140}} />
-          <Dune y={1330} color="#7c4422" amp={40} seed={7} />
-          <Tent x={600} y={1560} s={0.8} />
-          <OldMan x={860} y={1600} s={1.0} />
-          <Camel x={cx} y={1600} s={1.15} walk={walk} rider="sit" />
-          <Dune y={1595} color={SIL} amp={12} seed={8} />
-          <Dust n={30} />
+          <NightSky id="s7" />
+          <Dune y={1380} color="#24120a" amp={18} seed={9} />
+          <Tent x={300} y={1450} s={0.8} />
+          <PerchedFalcon x={300 + 391 * 0.8} y={1450 - 190 * 0.8} s={0.9} />
+          <ellipse cx={540} cy={1640} rx={520} ry={180} fill="#ffb15e" opacity={0.16 + 0.05 * Math.sin(f / 3)} />
+          <Plate x={540} y={1650} s={1.3} />
+          <OldMan x={180} y={1700} s={1.05} />
+          <OldMan x={330} y={1720} s={0.95} cane={false} />
+          <OldMan x={750} y={1720} s={0.95} cane={false} flip />
+          <OldMan x={900} y={1700} s={1.05} cane={false} flip raise={f > 60} />
+          <Dune y={1710} color={SIL} amp={8} seed={10} />
         </g>
       }
     >
-      <TextLayer top={300}>
-        <Words text="وفي نفس اللحظة…" start={10} per={8} size={60} />
-        <Words text="وصل ضيف" start={40} per={12} font={RUQAA} weight={700} size={140} color={GOLD} />
-        <Words text="شاف الطير ياكل… وانصدم" start={110} per={7} size={56} style={{marginTop: 10}} />
-        <Words text="وحمود؟ ذبح له خروف ثاني" start={160} per={7} size={56} color={GOLD} />
+      <TextLayer top={320}>
+        <Words text="وهم يتعشون…" start={8} per={8} size={64} />
+        <Words text="سأله واحد من الضيوف" start={32} per={7} size={58} />
+        <Words text="«يا حمود… من ضيفك؟»" start={70} per={10} font={RUQAA} weight={700} size={124} color={GOLD} style={{marginTop: 20}} />
       </TextLayer>
     </Scene>
   );
 };
 
-const S7: React.FC = () => {
+// ٨ ضيفي هالطير الحر
+const S8: React.FC = () => {
   const f = useCurrentFrame();
-  const t = interpolate(f, [20, 95], [0, 1], {...C, easing: Easing.inOut(Easing.cubic)});
-  const fx = interpolate(t, [0, 1], [880, 470]);
-  const fy = interpolate(t, [0, 1], [1220, 1070]) - Math.sin(t * Math.PI) * 220;
-  const flash = interpolate(f, [92, 96, 120], [0, 0.55, 0], C);
+  const flash = interpolate(f, [48, 52, 80], [0, 0.5, 0], C);
   return (
     <Scene
-      dur={210}
-      zoom={[1.04, 1.16]}
+      dur={SCENES[7]}
+      zoom={[1.0, 1.15]}
       art={
         <g>
-          <Sky id="s7" stops={['#3e1b0e', '#94461f', '#df9550', '#f2c682']} sun={{x: 800, y: 1080, r: 110}} />
-          <Dune y={1350} color="#6e3b1d" amp={38} seed={9} />
-          <Camel x={260} y={1640} s={1.15} rider="arm" />
-          {f < 96 ? (
-            <FlyingFalcon x={fx} y={fy} s={1.6} phase={f / 2.6} />
-          ) : (
-            <PerchedFalcon x={260 + 98 * 1.15} y={1640 - 432 * 1.15} s={1.15} />
-          )}
-          <Dune y={1630} color={SIL} amp={12} seed={10} />
+          <NightSky id="s8" />
+          <ellipse cx={600} cy={1400} rx={560} ry={420} fill="#ffb15e" opacity={0.2 + 0.05 * Math.sin(f / 3)} />
+          <Dune y={1500} color="#24120a" amp={14} seed={11} />
+          <rect x={770} y={1180} width={18} height={420} fill={SIL} />
+          <rect x={690} y={1170} width={180} height={18} rx={9} fill={SIL} />
+          <PerchedFalcon x={780} y={1172} s={2.4} />
+          <circle cx={780 - 8 * 2.4} cy={1172 - 114 * 2.4} r={9} fill="#ffb347" opacity={interpolate(f, [45, 55], [0, 1], C)} />
+          <OldMan x={300} y={1720} s={2.0} />
+          <Dune y={1700} color={SIL} amp={8} seed={12} />
           <rect x={-300} y={-300} width={1680} height={2520} fill="#fff4d8" opacity={flash} />
         </g>
       }
     >
       <TextLayer top={300}>
-        <Words text="وهنا قال الضيف" start={8} per={8} size={60} />
-        <Words text="«يا حمود…" start={40} per={10} size={70} />
+        <Words text="رد حمود" start={5} per={8} size={64} />
+        <Words text="«ضيفي…" start={22} per={8} size={90} />
         <Words
-          text="هذا صقري!»"
-          start={92}
-          per={6}
+          text="هالطير الحر»"
+          start={48}
+          per={7}
           font={RUQAA}
           weight={700}
-          size={interpolate(f, [92, 102, 112], [150, 190, 170], C)}
+          size={interpolate(f, [48, 58, 70], [140, 180, 160], C)}
           color={GOLD}
         />
-        <Words text="وضاع مني" start={135} per={8} size={60} />
       </TextLayer>
     </Scene>
   );
 };
 
-const S8: React.FC = () => {
-  const f = useCurrentFrame();
-  const cx = interpolate(f, [0, 120], [1250, 560], {...C, easing: Easing.out(Easing.cubic)});
-  const dark = interpolate(f, [95, 125], [0, 0.72], C);
-  return (
-    <Scene
-      dur={210}
-      zoom={[1.0, 1.1]}
-      art={
-        <g>
-          <Sky id="s8" stops={['#3a180c', '#8e401d', '#d98a48', '#f0bd78']} sun={{x: 300, y: 1100, r: 120}} />
-          <Dune y={1340} color="#6a381b" amp={36} seed={11} />
-          <OldMan x={170} y={1620} s={1.1} />
-          <g transform={`translate(${cx},0) scale(-1,1) translate(${-cx},0)`}>
-            <Camel x={cx} y={1640} s={1.1} walk={f < 120 ? f / 5 : 24} deco />
-          </g>
-          <Dune y={1630} color={SIL} amp={12} seed={12} />
-          <Dust n={25} />
-          <rect x={-300} y={-300} width={1680} height={2520} fill={INK} opacity={dark} />
-        </g>
-      }
-    >
-      <TextLayer top={240}>
-        <Words text="وصلت القصة لأمير تبوك…" start={8} per={6} size={56} />
-        <Words text="فأهداه ناقة" start={45} per={10} size={70} color={GOLD} />
-      </TextLayer>
-      <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center'}}>
-        <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: 120}}>
-          <Words text="ومن يومها صار اسمه" start={100} per={6} size={60} />
-          <Wipe start={128} dur={40}>
-            <div
-              style={{
-                fontFamily: RUQAA,
-                fontWeight: 700,
-                fontSize: 200,
-                color: GOLD,
-                direction: 'rtl',
-                textShadow: `${shadow}, 0 0 60px rgba(236,196,124,.45)`,
-                padding: '0 30px',
-              }}
-            >
-              معشي الطير
-            </div>
-          </Wipe>
-          <Ornament start={160} width={600} />
-        </div>
-      </AbsoluteFill>
-    </Scene>
-  );
-};
-
+// ٩ القصيدة
 const S9: React.FC = () => {
   const f = useCurrentFrame();
   const line = (text: string, start: number) => {
@@ -699,7 +768,7 @@ const S9: React.FC = () => {
     return (
       <div style={{position: 'relative'}}>
         <Wipe start={start} dur={45}>
-          <div style={{fontFamily: RUQAA, fontWeight: 700, fontSize: 86, color: '#3a2212', direction: 'rtl', padding: '0 20px', lineHeight: 1.7}}>
+          <div style={{fontFamily: RUQAA, fontWeight: 700, fontSize: 72, color: '#3a2212', direction: 'rtl', padding: '0 20px', lineHeight: 1.6}}>
             {text}
           </div>
         </Wipe>
@@ -722,8 +791,8 @@ const S9: React.FC = () => {
   };
   return (
     <Scene
-      dur={150}
-      zoom={[1.02, 1.07]}
+      dur={SCENES[8]}
+      zoom={[1.02, 1.06]}
       art={
         <g>
           <rect x={-300} y={-300} width={1680} height={2520} fill="#2a170c" />
@@ -734,8 +803,8 @@ const S9: React.FC = () => {
               <stop offset="1" stopColor="#b48d55" />
             </radialGradient>
           </defs>
-          <rect x={90} y={560} width={900} height={800} rx={14} fill="url(#paper)" />
-          <rect x={120} y={590} width={840} height={740} rx={8} fill="none" stroke="#8a5d2a" strokeWidth={3} />
+          <rect x={80} y={480} width={920} height={960} rx={14} fill="url(#paper)" />
+          <rect x={110} y={510} width={860} height={900} rx={8} fill="none" stroke="#8a5d2a" strokeWidth={3} />
           <g opacity={0.09}>
             <FlyingFalcon x={540} y={1000} s={3.4} phase={0.4} />
           </g>
@@ -743,40 +812,127 @@ const S9: React.FC = () => {
       }
     >
       <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center'}}>
-        <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 30}}>
-          <div style={{fontFamily: ALMARAI, fontWeight: 800, fontSize: 40, color: '#7a4f22', direction: 'rtl'}}>قال الشاعر محمد ابن عاصي</div>
-          {line('ذبحت له كبش الغنم بالخناجير', 15)}
-          {line('يأكل منه لين يأتي عريفه', 70)}
+        <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14}}>
+          <div style={{fontFamily: ALMARAI, fontWeight: 800, fontSize: 40, color: '#7a4f22', direction: 'rtl', marginBottom: 20}}>
+            وقال فيها الشاعر محمد ابن عاصي
+          </div>
+          {line('أنا أسألك يا حمود يا مضيف الطير', 20)}
+          {line('وش ضيفتك للطير يا وي ضيفه', 80)}
+          <Ornament start={140} width={300} />
+          {line('والله أعلم ما تعرف المخاسير', 160)}
+          {line('تذبح طلي للطير كله عليفه', 225)}
         </div>
       </AbsoluteFill>
     </Scene>
   );
 };
 
+// ١٠ جا راعيه وأخذه
 const S10: React.FC = () => {
   const f = useCurrentFrame();
-  const bx = interpolate(f, [0, 120], [900, 160]);
-  const by = interpolate(f, [0, 120], [900, 560]);
+  const t = interpolate(f, [60, 130], [0, 1], {...C, easing: Easing.inOut(Easing.cubic)});
+  const fx = interpolate(t, [0, 1], [880, 470]);
+  const fy = interpolate(t, [0, 1], [1220, 1070]) - Math.sin(t * Math.PI) * 220;
   return (
     <Scene
-      dur={120}
-      zoom={[1.14, 1.0]}
+      dur={SCENES[9]}
+      zoom={[1.04, 1.14]}
       art={
         <g>
-          <Sky id="s10" stops={['#2d1209', '#86391b', '#e08a45', '#f8cf8c']} sun={{x: 540, y: 1280, r: 200}} />
+          <Sky id="s10" stops={['#3e1b0e', '#94461f', '#df9550', '#f2c682']} sun={{x: 800, y: 1080, r: 110}} />
+          <Dune y={1350} color="#6e3b1d" amp={38} seed={9} />
+          <OldMan x={900} y={1640} s={1.0} />
+          <Camel x={260} y={1640} s={1.15} rider="arm" />
+          {f < 131 ? (
+            <FlyingFalcon x={fx} y={fy} s={1.6} phase={f / 2.6} />
+          ) : (
+            <PerchedFalcon x={260 + 98 * 1.15} y={1640 - 432 * 1.15} s={1.15} />
+          )}
+          <Dune y={1630} color={SIL} amp={12} seed={10} />
+        </g>
+      }
+    >
+      <TextLayer top={300}>
+        <Words text="وظل حمود يهتم بالطير…" start={8} per={7} size={62} />
+        <Words text="لين جا راعيه… وأخذه" start={60} per={9} font={RUQAA} weight={700} size={116} color={GOLD} />
+      </TextLayer>
+    </Scene>
+  );
+};
+
+// ١١ معشي الطير
+const S11: React.FC = () => {
+  const f = useCurrentFrame();
+  const dark = interpolate(f, [35, 65], [0, 0.72], C);
+  return (
+    <Scene
+      dur={SCENES[10]}
+      zoom={[1.0, 1.1]}
+      art={
+        <g>
+          <Sky id="s11" stops={['#3a180c', '#8e401d', '#d98a48', '#f0bd78']} sun={{x: 540, y: 1150, r: 130}} />
+          <Dune y={1340} color="#6a381b" amp={36} seed={11} />
+          <Tent x={420} y={1600} s={0.9} />
+          <OldMan x={300} y={1630} s={1.1} />
+          <FlyingFalcon x={interpolate(f, [0, 180], [950, 120])} y={interpolate(f, [0, 180], [800, 600])} s={1.0} phase={f / 2.4} />
+          <Dune y={1630} color={SIL} amp={12} seed={12} />
+          <Dust n={25} />
+          <rect x={-300} y={-300} width={1680} height={2520} fill={INK} opacity={dark} />
+        </g>
+      }
+    >
+      <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center'}}>
+        <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: -60}}>
+          <Words text="ومن يومها… سمّاه أمير تبوك" start={12} per={7} size={62} />
+          <Wipe start={60} dur={40}>
+            <div
+              style={{
+                fontFamily: RUQAA,
+                fontWeight: 700,
+                fontSize: 200,
+                color: GOLD,
+                direction: 'rtl',
+                textShadow: `${shadow}, 0 0 60px rgba(236,196,124,.45)`,
+                padding: '0 30px',
+              }}
+            >
+              معشي الطير
+            </div>
+          </Wipe>
+          <Ornament start={95} width={600} />
+        </div>
+      </AbsoluteFill>
+    </Scene>
+  );
+};
+
+// ١٢ الختام: سلسلة منّا وفينا
+const S12: React.FC = () => {
+  const f = useCurrentFrame();
+  const pulse = 1 + 0.04 * Math.sin(f / 6);
+  return (
+    <Scene
+      dur={SCENES[11]}
+      zoom={[1.12, 1.0]}
+      art={
+        <g>
+          <Sky id="s12" stops={['#2d1209', '#86391b', '#e08a45', '#f8cf8c']} sun={{x: 540, y: 1280, r: 200}} />
           <Dune y={1380} color="#5f3019" amp={40} seed={13} />
           <Tent x={420} y={1580} s={0.85} />
           <OldMan x={360} y={1600} s={0.9} />
-          <FlyingFalcon x={bx} y={by} s={1.3} phase={f / 2.4} />
+          <FlyingFalcon x={interpolate(f, [0, 150], [900, 160])} y={interpolate(f, [0, 150], [1080, 900])} s={1.3} phase={f / 2.4} />
           <Dune y={1590} color={SIL} amp={10} seed={14} />
           <Dust n={30} />
         </g>
       }
     >
       <TextLayer top={260}>
-        <Words text="الكرم عندنا…" start={8} per={10} size={70} />
-        <Words text="وصل حتى للطير" start={32} per={10} font={RUQAA} weight={700} size={140} color={GOLD} />
-        <Ornament start={60} />
+        <Words text="وهذي سلسلة قصص" start={8} per={8} size={66} />
+        <Words text="منّا وفينا" start={30} per={12} font={RUQAA} weight={700} size={160} color={GOLD} />
+        <Ornament start={55} />
+        <div style={{transform: `scale(${f > 85 ? pulse : 1})`, marginTop: 30}}>
+          <Words text="لا تنسوا المتابعة" start={75} per={8} size={64} />
+        </div>
       </TextLayer>
     </Scene>
   );
@@ -808,7 +964,7 @@ const PaperFrame: React.FC = () => (
   </AbsoluteFill>
 );
 
-const LIST = [S1, S2, S3, S4, S5, S6, S7, S8, S9, S10];
+const LIST = [S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12];
 
 export const Story: React.FC = () => (
   <AbsoluteFill style={{backgroundColor: INK}}>
