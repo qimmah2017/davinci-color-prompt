@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, Sequence, useCurrentFrame, interpolate, Easing, random} from 'remotion';
+import {AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, interpolate, Easing, random} from 'remotion';
 import {RUQAA, ALMARAI} from './fonts';
 
 // ===== الألوان =====
@@ -12,7 +12,7 @@ const C = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const ease = Easing.bezier(0.22, 1, 0.36, 1);
 
 // ===== المشاهد (بالإطارات، ٣٠ إطار بالثانية) =====
-const SCENES = [150, 150, 150, 300, 210, 150, 180, 150, 330, 180, 180, 150];
+const SCENES = [153, 122, 148, 306, 196, 69, 139, 85, 645, 117, 171];
 export const TOTAL = SCENES.reduce((a, b) => a + b, 0);
 const STARTS = SCENES.map((_, i) => SCENES.slice(0, i).reduce((a, b) => a + b, 0));
 
@@ -456,7 +456,7 @@ const Moon: React.FC = () => (
 // ١ الهوك
 const S1: React.FC = () => {
   const f = useCurrentFrame();
-  const eye = interpolate(f, [100, 115], [0, 1], C);
+  const eye = interpolate(f, [105, 120], [0, 1], C);
   return (
     <Scene
       dur={SCENES[0]}
@@ -478,9 +478,9 @@ const S1: React.FC = () => {
       }
     >
       <TextLayer top={420}>
-        <Words text="ذبح ذبيحة…" start={6} per={8} size={84} />
-        <Words text="وعزم جماعته كلهم…" start={34} per={7} size={70} />
-        <Words text="لكن مين كان ضيفه؟!" start={80} per={9} font={RUQAA} weight={700} size={126} color={GOLD} style={{marginTop: 20}} />
+        <Words text="ذبح ذبيحة…" start={2} per={10} size={84} />
+        <Words text="وعزم جماعته كلهم…" start={40} per={10} size={70} />
+        <Words text="لكن مين كان ضيفه؟!" start={100} per={8} font={RUQAA} weight={700} size={126} color={GOLD} style={{marginTop: 20}} />
       </TextLayer>
     </Scene>
   );
@@ -507,10 +507,10 @@ const S2: React.FC = () => {
       }
     >
       <TextLayer top={300}>
-        <Words text="في البادية…" start={10} per={10} font={RUQAA} weight={700} size={150} color={GOLD} />
-        <Ornament start={30} />
-        <Words text="شيخٌ كبير… اسمه" start={55} per={7} size={64} style={{marginTop: 30}} />
-        <Words text="حمود السبوتي" start={82} per={10} font={RUQAA} weight={700} size={124} color={GOLD} />
+        <Words text="في البادية…" start={6} per={10} font={RUQAA} weight={700} size={150} color={GOLD} />
+        <Ornament start={26} />
+        <Words text="شيخٌ كبير… اسمه" start={38} per={7} size={64} style={{marginTop: 30}} />
+        <Words text="حمود السبوتي" start={78} per={10} font={RUQAA} weight={700} size={124} color={GOLD} />
       </TextLayer>
     </Scene>
   );
@@ -524,7 +524,7 @@ const S3: React.FC = () => {
       dur={SCENES[2]}
       zoom={[1.05, 1.16]}
       panY={[60, -30]}
-      shake={f > 25 && f < 110 ? 1.2 : 0}
+      shake={f > 85 && f < 140 ? 1.2 : 0}
       art={
         <g>
           <Sky id="s3" stops={['#4a1f10', '#a4502a', '#e59a55', '#f3c98a']} sun={{x: 260, y: 1050, r: 90}} />
@@ -540,9 +540,9 @@ const S3: React.FC = () => {
       }
     >
       <TextLayer top={330}>
-        <Words text="ينادي واحد من أحفاده" start={6} per={6} size={58} />
-        <Words text="«لقيت طير!" start={28} per={9} font={RUQAA} weight={700} size={130} color={GOLD} />
-        <Words text="لقيت طير!»" start={62} per={9} font={RUQAA} weight={700} size={130} color={GOLD} />
+        <Words text="في يوم سمع واحد من أحفاده ينادي" start={6} per={9} size={56} />
+        <Words text="«لقيت طير!" start={88} per={9} font={RUQAA} weight={700} size={130} color={GOLD} />
+        <Words text="لقيت طير!»" start={116} per={9} font={RUQAA} weight={700} size={130} color={GOLD} />
       </TextLayer>
     </Scene>
   );
@@ -553,7 +553,7 @@ const S4: React.FC = () => {
   const f = useCurrentFrame();
   const hy = interpolate(f, [0, 70], [520, 0], {...C, easing: ease});
   const stroke = Math.sin(f / 10) * 18;
-  const b = interpolate(f, [140, 165], [0, 1], C);
+  const b = interpolate(f, [132, 150], [0, 1], C);
   const a = 1 - b;
   return (
     <Scene
@@ -599,18 +599,18 @@ const S4: React.FC = () => {
         </g>
       }
     >
-      <AbsoluteFill style={{opacity: interpolate(f, [130, 145], [1, 0], C)}}>
+      <AbsoluteFill style={{opacity: interpolate(f, [124, 136], [1, 0], C)}}>
         <TextLayer top={260}>
-          <Words text="جاه حمود وأخذ الطير…" start={10} per={7} size={58} />
-          <Words text="مسح على بطنه…" start={45} per={8} size={72} />
-          <Words text="لقاه جوعان" start={80} per={10} font={RUQAA} weight={700} size={130} color={GOLD} />
+          <Words text="جاه حمود وأخذ الطير…" start={6} per={12} size={58} />
+          <Words text="مسح على بطنه…" start={68} per={10} size={72} />
+          <Words text="لقاه جوعان" start={105} per={10} font={RUQAA} weight={700} size={130} color={GOLD} />
         </TextLayer>
       </AbsoluteFill>
-      <AbsoluteFill style={{opacity: interpolate(f, [155, 165], [0, 1], C)}}>
+      <AbsoluteFill style={{opacity: interpolate(f, [138, 146], [0, 1], C)}}>
         <TextLayer top={240}>
-          <Words text="ومسك رجله… لقى فيها" start={160} per={7} size={62} />
-          <Words text="حبل صغير" start={190} per={10} font={RUQAA} weight={700} size={130} color={GOLD} />
-          <Words text="فعرف إنه طيرٌ حر… ضايع من راعيه" start={230} per={6} size={54} style={{marginTop: 10}} />
+          <Words text="ومسك رجله… لقى فيها" start={140} per={12} size={62} />
+          <Words text="حبل صغير" start={196} per={10} font={RUQAA} weight={700} size={130} color={GOLD} />
+          <Words text="فعرف إنه طيرٌ حر… ضايع من راعيه" start={228} per={11} size={54} style={{marginTop: 10}} />
         </TextLayer>
       </AbsoluteFill>
     </Scene>
@@ -620,7 +620,7 @@ const S4: React.FC = () => {
 // ٥ جا الليل والعزيمة
 const S5: React.FC = () => {
   const f = useCurrentFrame();
-  const arm = interpolate(f, [100, 120], [0, 35], {...C, easing: ease});
+  const arm = interpolate(f, [122, 142], [0, 35], {...C, easing: ease});
   return (
     <Scene
       dur={SCENES[4]}
@@ -639,9 +639,9 @@ const S5: React.FC = () => {
       }
     >
       <TextLayer top={300}>
-        <Words text="وجا الليل…" start={8} per={8} font={RUQAA} weight={700} size={110} color={GOLD} />
-        <Words text="ذبح ذبيحة… وعزم جماعته كلهم" start={40} per={6} size={58} style={{marginTop: 10}} />
-        <Words text="«يا الله حيّه… اقلطوا»" start={110} per={9} font={RUQAA} weight={700} size={112} color={GOLD} style={{marginTop: 20}} />
+        <Words text="وجا الليل…" start={6} per={8} font={RUQAA} weight={700} size={110} color={GOLD} />
+        <Words text="وذبح ذبيحة… وعزم جماعته كلهم" start={34} per={15} size={58} style={{marginTop: 10}} />
+        <Words text="«يا الله حيّه… اقلطوا»" start={136} per={15} font={RUQAA} weight={700} size={112} color={GOLD} style={{marginTop: 20}} />
       </TextLayer>
     </Scene>
   );
@@ -650,7 +650,7 @@ const S5: React.FC = () => {
 // ٦ عشاء الطير
 const S6: React.FC = () => {
   const f = useCurrentFrame();
-  const bob = f > 30 ? Math.max(0, Math.sin(f / 4)) * 28 : 0;
+  const bob = f > 10 ? Math.max(0, Math.sin(f / 4)) * 28 : 0;
   return (
     <Scene
       dur={SCENES[5]}
@@ -681,8 +681,8 @@ const S6: React.FC = () => {
       }
     >
       <TextLayer top={340}>
-        <Words text="وعطى الطير عشاه…" start={8} per={8} size={72} />
-        <Words text="من الذبيحة" start={45} per={10} font={RUQAA} weight={700} size={140} color={GOLD} />
+        <Words text="وعطى الطير عشاه…" start={4} per={7} size={72} />
+        <Words text="من الذبيحة" start={34} per={10} font={RUQAA} weight={700} size={140} color={GOLD} />
       </TextLayer>
     </Scene>
   );
@@ -706,15 +706,15 @@ const S7: React.FC = () => {
           <OldMan x={180} y={1700} s={1.05} />
           <OldMan x={330} y={1720} s={0.95} cane={false} />
           <OldMan x={750} y={1720} s={0.95} cane={false} flip />
-          <OldMan x={900} y={1700} s={1.05} cane={false} flip raise={f > 60} />
+          <OldMan x={900} y={1700} s={1.05} cane={false} flip raise={f > 90} />
           <Dune y={1710} color={SIL} amp={8} seed={10} />
         </g>
       }
     >
       <TextLayer top={320}>
-        <Words text="وهم يتعشون…" start={8} per={8} size={64} />
-        <Words text="سأله واحد من الضيوف" start={32} per={7} size={58} />
-        <Words text="«يا حمود… من ضيفك؟»" start={70} per={10} font={RUQAA} weight={700} size={124} color={GOLD} style={{marginTop: 20}} />
+        <Words text="وهم يتعشون…" start={5} per={10} size={64} />
+        <Words text="سأله واحد من الضيوف" start={38} per={9} size={58} />
+        <Words text="«يا حمود… من ضيفك؟»" start={92} per={11} font={RUQAA} weight={700} size={124} color={GOLD} style={{marginTop: 20}} />
       </TextLayer>
     </Scene>
   );
@@ -723,7 +723,7 @@ const S7: React.FC = () => {
 // ٨ ضيفي هالطير الحر
 const S8: React.FC = () => {
   const f = useCurrentFrame();
-  const flash = interpolate(f, [48, 52, 80], [0, 0.5, 0], C);
+  const flash = interpolate(f, [50, 54, 78], [0, 0.5, 0], C);
   return (
     <Scene
       dur={SCENES[7]}
@@ -736,7 +736,7 @@ const S8: React.FC = () => {
           <rect x={770} y={1180} width={18} height={420} fill={SIL} />
           <rect x={690} y={1170} width={180} height={18} rx={9} fill={SIL} />
           <PerchedFalcon x={780} y={1172} s={2.4} />
-          <circle cx={780 - 8 * 2.4} cy={1172 - 114 * 2.4} r={9} fill="#ffb347" opacity={interpolate(f, [45, 55], [0, 1], C)} />
+          <circle cx={780 - 8 * 2.4} cy={1172 - 114 * 2.4} r={9} fill="#ffb347" opacity={interpolate(f, [48, 58], [0, 1], C)} />
           <OldMan x={300} y={1720} s={2.0} />
           <Dune y={1700} color={SIL} amp={8} seed={12} />
           <rect x={-300} y={-300} width={1680} height={2520} fill="#fff4d8" opacity={flash} />
@@ -744,15 +744,15 @@ const S8: React.FC = () => {
       }
     >
       <TextLayer top={300}>
-        <Words text="رد حمود" start={5} per={8} size={64} />
-        <Words text="«ضيفي…" start={22} per={8} size={90} />
+        <Words text="رد حمود" start={3} per={10} size={64} />
+        <Words text="«ضيفي…" start={30} per={8} size={90} />
         <Words
           text="هالطير الحر»"
-          start={48}
-          per={7}
+          start={50}
+          per={9}
           font={RUQAA}
           weight={700}
-          size={interpolate(f, [48, 58, 70], [140, 180, 160], C)}
+          size={interpolate(f, [50, 60, 72], [140, 180, 160], C)}
           color={GOLD}
         />
       </TextLayer>
@@ -764,10 +764,10 @@ const S8: React.FC = () => {
 const S9: React.FC = () => {
   const f = useCurrentFrame();
   const line = (text: string, start: number) => {
-    const p = interpolate(f, [start, start + 45], [0, 1], {...C, easing: Easing.inOut(Easing.quad)});
+    const p = interpolate(f, [start, start + 60], [0, 1], {...C, easing: Easing.inOut(Easing.quad)});
     return (
       <div style={{position: 'relative'}}>
-        <Wipe start={start} dur={45}>
+        <Wipe start={start} dur={60}>
           <div style={{fontFamily: RUQAA, fontWeight: 700, fontSize: 72, color: '#3a2212', direction: 'rtl', padding: '0 20px', lineHeight: 1.6}}>
             {text}
           </div>
@@ -813,14 +813,12 @@ const S9: React.FC = () => {
     >
       <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center'}}>
         <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14}}>
-          <div style={{fontFamily: ALMARAI, fontWeight: 800, fontSize: 40, color: '#7a4f22', direction: 'rtl', marginBottom: 20}}>
-            وقال فيها الشاعر محمد ابن عاصي
-          </div>
-          {line('أنا أسألك يا حمود يا مضيف الطير', 20)}
-          {line('وش ضيفتك للطير يا وي ضيفه', 80)}
-          <Ornament start={140} width={300} />
-          {line('والله أعلم ما تعرف المخاسير', 160)}
-          {line('تذبح طلي للطير كله عليفه', 225)}
+          <Words text="وقال فيها الشاعر محمد ابن عاصي" start={5} per={8} size={42} color="#7a4f22" style={{textShadow: 'none', marginBottom: 20}} />
+          {line('أنا أسألك يا حمود يا مضيف الطير', 82)}
+          {line('وش ضيفتك للطير يا وي ضيفه', 222)}
+          <Ornament start={330} width={300} />
+          {line('والله أعلم ما تعرف المخاسير', 362)}
+          {line('تذبح طلي للطير كله عليفه', 502)}
         </div>
       </AbsoluteFill>
     </Scene>
@@ -835,7 +833,7 @@ const S10: React.FC = () => {
   const fy = interpolate(t, [0, 1], [1220, 1070]) - Math.sin(t * Math.PI) * 220;
   return (
     <Scene
-      dur={SCENES[9]}
+      dur={180}
       zoom={[1.04, 1.14]}
       art={
         <g>
@@ -863,10 +861,10 @@ const S10: React.FC = () => {
 // ١١ معشي الطير
 const S11: React.FC = () => {
   const f = useCurrentFrame();
-  const dark = interpolate(f, [35, 65], [0, 0.72], C);
+  const dark = interpolate(f, [25, 55], [0, 0.72], C);
   return (
     <Scene
-      dur={SCENES[10]}
+      dur={SCENES[9]}
       zoom={[1.0, 1.1]}
       art={
         <g>
@@ -874,7 +872,7 @@ const S11: React.FC = () => {
           <Dune y={1340} color="#6a381b" amp={36} seed={11} />
           <Tent x={420} y={1600} s={0.9} />
           <OldMan x={300} y={1630} s={1.1} />
-          <FlyingFalcon x={interpolate(f, [0, 180], [950, 120])} y={interpolate(f, [0, 180], [800, 600])} s={1.0} phase={f / 2.4} />
+          <FlyingFalcon x={interpolate(f, [0, 117], [950, 300])} y={interpolate(f, [0, 180], [800, 600])} s={1.0} phase={f / 2.4} />
           <Dune y={1630} color={SIL} amp={12} seed={12} />
           <Dust n={25} />
           <rect x={-300} y={-300} width={1680} height={2520} fill={INK} opacity={dark} />
@@ -883,8 +881,8 @@ const S11: React.FC = () => {
     >
       <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center'}}>
         <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: -60}}>
-          <Words text="ومن يومها… سمّاه أمير تبوك" start={12} per={7} size={62} />
-          <Wipe start={60} dur={40}>
+          <Words text="ومن يومها… سمّاه أمير تبوك" start={9} per={11} size={62} />
+          <Wipe start={72} dur={30}>
             <div
               style={{
                 fontFamily: RUQAA,
@@ -899,7 +897,7 @@ const S11: React.FC = () => {
               معشي الطير
             </div>
           </Wipe>
-          <Ornament start={95} width={600} />
+          <Ornament start={98} width={600} />
         </div>
       </AbsoluteFill>
     </Scene>
@@ -912,7 +910,7 @@ const S12: React.FC = () => {
   const pulse = 1 + 0.04 * Math.sin(f / 6);
   return (
     <Scene
-      dur={SCENES[11]}
+      dur={SCENES[10]}
       zoom={[1.12, 1.0]}
       art={
         <g>
@@ -927,11 +925,11 @@ const S12: React.FC = () => {
       }
     >
       <TextLayer top={260}>
-        <Words text="وهذي سلسلة قصص" start={8} per={8} size={66} />
-        <Words text="منّا وفينا" start={30} per={12} font={RUQAA} weight={700} size={160} color={GOLD} />
-        <Ornament start={55} />
-        <div style={{transform: `scale(${f > 85 ? pulse : 1})`, marginTop: 30}}>
-          <Words text="لا تنسوا المتابعة" start={75} per={8} size={64} />
+        <Words text="وهذي سلسلة قصص" start={7} per={11} size={66} />
+        <Words text="منّا وفينا" start={46} per={12} font={RUQAA} weight={700} size={160} color={GOLD} />
+        <Ornament start={66} />
+        <div style={{transform: `scale(${f > 100 ? pulse : 1})`, marginTop: 30}}>
+          <Words text="لا تنسوا المتابعة" start={80} per={10} size={64} />
         </div>
       </TextLayer>
     </Scene>
@@ -964,7 +962,7 @@ const PaperFrame: React.FC = () => (
   </AbsoluteFill>
 );
 
-const LIST = [S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12];
+const LIST = [S1, S2, S3, S4, S5, S6, S7, S8, S9, S11, S12];
 
 export const Story: React.FC = () => (
   <AbsoluteFill style={{backgroundColor: INK}}>
@@ -974,5 +972,6 @@ export const Story: React.FC = () => (
       </Sequence>
     ))}
     <PaperFrame />
+    <Audio src={staticFile('voice.m4a')} />
   </AbsoluteFill>
 );
